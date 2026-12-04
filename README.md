@@ -44,11 +44,11 @@ python3 main.py --trace maps/unreachable.txt
 python3 -m unittest discover -s tests -v
 ```
 
-The suite should report **22 tests** and finish with `OK`. It checks map validation, expected path costs, unreachable goals, terminal playback, the dynamic simulation, and experiment pairing.
+The suite should report **23 tests** and finish with `OK`. It checks map validation, expected path costs, unreachable goals, terminal and dynamic playback, and experiment pairing.
 
 ## Project Status
 
-The Lesson 36 terminal checkpoint is implemented. The desktop branch also has a turn-based simulation with a terminal replay and reproducible Lesson 41 experiments. Desktop playback for dynamic scenarios is planned.
+The Lesson 36 terminal checkpoint is implemented. The desktop branch also has a turn-based simulation with desktop and terminal playback and reproducible Lesson 41 experiments.
 
 - [Project scoping worksheet](CS471%20Final%20Project%20Scoping%20Worksheet.docx)
 - [Milestone plan and exit criteria](PROJECT_PLAN.md)
@@ -68,7 +68,13 @@ Try **Forced detour** for the familiar six-move path, or **Unreachable goal** to
 
 ## Replay a changing grid
 
-Run these commands from the repository folder:
+Run `python3 gui.py`, open **Dynamic simulation**, and select **Reroute**. Click **Step Turn** once, then **Step Search**. On turn 2, the display shows that `(0, 3)` became blocked, `(1, 3)` cleared, and A* restarted from `(0, 1)`. Continue stepping through the search to see the dashed amber proposed route appear before the agent moves. The solid green line shows the path already traveled.
+
+- **Run** plays the snapshot, search steps, and resulting action. **Pause** stops playback at the current display.
+- **Step Turn** completes the current turn, including any search. **Step Search** advances one search update at a time. Once the search reports its result, the next step applies the action. A turn that needs no search advances directly to its action.
+- **Reset** returns to the selected scenario's initial grid. Use **Wait**, **Capture**, or **Timeout** in the selector to see the other outcomes.
+
+For a terminal replay, run these commands from the repository folder:
 
 ```sh
 python3 simulation_demo.py reroute
@@ -124,6 +130,15 @@ Follow the numbered comments in [pathfinding.py](pathfinding.py) to see each ste
 
 ## Contribution Log
 
+### 2026-12-04 09:11 MST — Focus the plans on technical deliverables
+
+- Revised `GUI_PLAN.md` and `PROJECT_PLAN.md` to focus on the implementation, evaluation, and demo checks. Verified the planning text and checked the original feedback files against Git.
+
+### 2026-12-04 09:10 MST — Add changing-grid desktop playback
+
+- Added a **Dynamic simulation** tab in `gui.py` with Run, Pause, Step Turn, Step Search, and Reset. It shows which cells changed, why A* replans, the proposed route, and the traveled path. Static searches still open the side-by-side **Final routes** view.
+- Updated `simulation.py` so desktop playback and batch runs consume the same turn events. All twenty-three tests passed. A macOS window check covered all four scenarios, playback controls, route overlays, and the static comparison. The saved evaluation outputs reproduced byte for byte.
+
 ### 2026-12-04 09:06 MST — Run and save the Lesson 41 experiments
 
 - Added `experiments.py` to compare A* with Dijkstra on 11 static maps and run 120 matched moving and stationary pairs across three sizes. Saved exact inputs, per-run results, interpretation, and replay commands in `evaluation/`.
@@ -136,8 +151,8 @@ Follow the numbered comments in [pathfinding.py](pathfinding.py) to see each ste
 
 ### 2026-12-04 08:53 MST — Turn checkpoint feedback into a final project plan
 
-- Reviewed the instructor's checkpoint feedback and expanded `GUI_PLAN.md` on the desktop branch. Added a teammate attribution process, a delivery order, dynamic scenario acceptance tests, and reproducible static and dynamic evaluation steps.
-- All fifteen existing tests passed. Confirming individual contributions and assignments, implementing dynamic simulation, and collecting final evaluation results remain open.
+- Reviewed the instructor's checkpoint feedback and expanded `GUI_PLAN.md` on the desktop branch. Added a delivery order, dynamic scenario acceptance tests, and reproducible static and dynamic evaluation steps.
+- All fifteen existing tests passed. Implementing dynamic simulation and collecting final evaluation results remained open at this point.
 
 ### 2026-11-22 22:33 MST — Restore the checkpoint paragraph
 
@@ -145,7 +160,7 @@ Follow the numbered comments in [pathfinding.py](pathfinding.py) to see each ste
 
 ### 2026-11-22 22:32 MST — Polish the Lesson 36 checkpoint write-up
 
-- Rewrote `checkpoint paragraph.md` as a structured Markdown summary of the static prototype, fixed-map results, planned dynamic simulation, and team contributions.
+- Rewrote `checkpoint paragraph.md` as a structured Markdown summary of the static prototype, fixed-map results, and planned dynamic simulation.
 - All 15 tests passed. Terminal runs confirmed costs of 4 and 6 for the direct and detour maps and reported no path for the unreachable map.
 
 ### 2026-11-22 21:51 MST — Preserve the final-route comparison

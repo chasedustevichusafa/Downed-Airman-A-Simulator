@@ -1,4 +1,4 @@
-"""Desktop viewer for static A* exploration and shortest-path comparison."""
+"""Desktop viewer for static comparisons and changing-grid playback."""
 
 from pathlib import Path
 import tkinter as tk
@@ -6,7 +6,9 @@ from tkinter import filedialog, messagebox, ttk
 
 from map_choices import dead_end_grid
 from map_loader import load_map
-from pathfinding import SearchResult, dijkstra_result, search_steps
+from pathfinding import SearchIteration, SearchResult, dijkstra_result, search_steps
+from simulation import Action, Simulation, TurnPreview, TurnRecord
+from simulation_demo import SCENARIOS
 
 
 MAP_DIRECTORY = Path(__file__).resolve().parent / "maps"
@@ -27,8 +29,12 @@ CELL_STYLES = {
     "selected": ("#ffd078", "●", "#523309"),
     "S": ("#a5e6c1", "S", "#113f2b"),
     "E": ("#e9c4f1", "E", "#512764"),
+    "obstacle": ("#f3b4ad", "■", "#6c2621"),
+    "agent": ("#a5e6c1", "A", "#113f2b"),
+    "contact": ("#f3b4ad", "!", "#6c2621"),
 }
 ROUTE_COLOR = "#107150"
+PROPOSED_ROUTE_COLOR = "#9c510d"
 
 
 class GridView(tk.Canvas):
@@ -39,12 +45,14 @@ class GridView(tk.Canvas):
         self.grid_map = None
         self.marks = {}
         self.route = ()
+        self.proposed_route = ()
         self.bind("<Configure>", self.redraw)
 
-    def show(self, grid_map, marks=None, route=()):
+    def show(self, grid_map, marks=None, route=(), proposed_route=()):
         self.grid_map = grid_map
         self.marks = marks or {}
         self.route = route
+        self.proposed_route = proposed_route
         self.redraw()
 
     def redraw(self, _event=None):
@@ -67,7 +75,11 @@ class GridView(tk.Canvas):
                 vertical = top + row * cell_size
                 center = horizontal + cell_size / 2, vertical + cell_size / 2
                 # Keep start and goal labels readable on the final route.
-                state = tile if tile in "SE" else self.marks.get((row, column), tile)
+                mark = self.marks.get((row, column))
+                if tile in "SE" and mark not in ("agent", "obstacle", "contact"):
+                    state = tile
+                else:
+                    state = mark or tile
                 fill, symbol, ink = CELL_STYLES[state]
                 self.create_rectangle(
                     horizontal, vertical, horizontal + cell_size, vertical + cell_size,
@@ -76,12 +88,19 @@ class GridView(tk.Canvas):
                 if symbol and (cell_size >= 14 or tile in "SE"):
                     labels.append((center, symbol, fill, ink))
 
-        if len(self.route) > 1:
+        # Draw the thinner dashed plan above the traveled line so both are
+        # visible even where they overlap.
+        for route, color, width, dash, tag in (
+            (self.route, ROUTE_COLOR, max(2, cell_size / 8), (), "route"),
+            (self.proposed_route, PROPOSED_ROUTE_COLOR, max(1, cell_size / 16), (4, 3), "proposed"),
+        ):
+            if len(route) < 2:
+                continue
             points = []
-            for row, column in self.route:
+            for row, column in route:
                 points.extend((left + (column + 0.5) * cell_size, top + (row + 0.5) * cell_size))
-            self.create_line(*points, fill=ROUTE_COLOR, width=max(2, cell_size / 8),
-                             capstyle=tk.ROUND, joinstyle=tk.ROUND, tags="route")
+            self.create_line(*points, fill=color, width=width, dash=dash,
+                             capstyle=tk.ROUND, joinstyle=tk.ROUND, tags=tag)
 
         for center, symbol, fill, ink in labels:
             if self.route and symbol in "SE":
@@ -92,6 +111,147 @@ class GridView(tk.Canvas):
                                  fill=fill, outline=ROUTE_COLOR)
             self.create_text(*center, text=symbol, fill=ink,
                              font=("TkDefaultFont", max(7, min(16, int(cell_size / 3))), "bold"))
+
+
+class DynamicPlayback(ttk.Frame):
+    """Show the immutable grid snapshot, search steps, and actual agent moves."""
+
+    def __init__(self, parent):
+        super().__init__(parent, padding=10)
+        self.timer = None
+        self.scenario_name = tk.StringVar(value="Reroute")
+        controls = ttk.Frame(self)
+        controls.pack(fill="x")
+        ttk.Label(controls, text="Scenario").pack(side="left", padx=(0, 6))
+        picker = ttk.Combobox(
+            controls, textvariable=self.scenario_name,
+            values=tuple(name.title() for name in SCENARIOS), state="readonly", width=12,
+        )
+        picker.pack(side="left", padx=(0, 10))
+        picker.bind("<<ComboboxSelected>>", self.reset)
+        for label, command in (
+            ("Run", self.run), ("Pause", self.pause), ("Step Turn", self.step_turn),
+            ("Step Search", self.step_search), ("Reset", self.reset),
+        ):
+            ttk.Button(controls, text=label, command=command).pack(side="left", padx=3)
+        self.snapshot_status = tk.StringVar()
+        self.action_status = tk.StringVar()
+        for status in (self.snapshot_status, self.action_status):
+            ttk.Label(self, textvariable=status, wraplength=665, justify="left").pack(
+                fill="x", pady=(6, 0)
+            )
+        self.board = GridView(self)
+        self.board.pack(fill="both", expand=True, pady=6)
+        ttk.Label(
+            self, text="A Agent  ■ Obstacle  ! Contact  ● Selected  ○ Queued  × Checked"
+        ).pack(anchor="w")
+        ttk.Label(
+            self, text="Dashed amber: proposed route for this snapshot    Solid green: traveled path"
+        ).pack(anchor="w")
+        self.reset()
+
+    def reset(self, _event=None):
+        self.pause()
+        self.simulation = Simulation(SCENARIOS[self.scenario_name.get().lower()])
+        self.occupied = self.simulation.scenario.blocked_tiles(0)
+        self.proposed_route = ()
+        self.search_marks = {}
+        self.snapshot_status.set("Before turn 1. Initial obstacle positions are shown.")
+        self.action_status.set("Run the scenario or advance one turn or search step.")
+        self.draw_board()
+
+    def pause(self):
+        if self.timer is not None:
+            self.after_cancel(self.timer)
+            self.timer = None
+
+    def run(self):
+        if self.timer is None and self.simulation.outcome is None:
+            self.advance_playback()
+
+    def advance_playback(self):
+        self.timer = None
+        self.show_event(self.simulation.advance())
+        if self.simulation.outcome is None:
+            self.timer = self.after(230, self.advance_playback)
+
+    def step_search(self):
+        self.pause()
+        if self.simulation.outcome is not None:
+            return
+        event = self.simulation.advance()
+        if isinstance(event, TurnPreview):
+            self.show_event(event)
+            event = self.simulation.advance()
+        self.show_event(event)
+
+    def step_turn(self):
+        self.pause()
+        while self.simulation.outcome is None:
+            event = self.simulation.advance()
+            if isinstance(event, (TurnPreview, TurnRecord)):
+                self.show_event(event)
+            if isinstance(event, TurnRecord):
+                break
+
+    def show_event(self, event):
+        if isinstance(event, TurnPreview):
+            self.occupied = event.blocked_tiles
+            self.proposed_route = event.reusable_route
+            self.search_marks = {}
+            if event.newly_blocked or event.newly_cleared:
+                change = (
+                    f"Grid changed. Newly blocked {sorted(event.newly_blocked) or 'none'}. "
+                    f"Cleared {sorted(event.newly_cleared) or 'none'}."
+                )
+            else:
+                change = "Grid unchanged."
+            if event.replan_reason is not None:
+                detail = f"A* search from {event.position}. Reason: {event.replan_reason.value}."
+            elif event.position in event.blocked_tiles:
+                detail = f"Obstacle contact at {event.position}."
+            else:
+                detail = "Reuse the remaining route."
+            self.snapshot_status.set(f"Turn {event.turn}. {change} {detail}")
+            self.action_status.set("Waiting to resolve this turn.")
+        elif isinstance(event, SearchIteration):
+            for tile, mark in self.search_marks.items():
+                if mark == "selected":
+                    self.search_marks[tile] = "checked"
+            self.search_marks.update(dict.fromkeys(event.newly_queued, "queued"))
+            self.search_marks[event.selected] = "selected"
+            self.action_status.set(
+                f"A* selected {event.selected}. Moves so far {event.moves_so_far}. "
+                f"Estimated moves remaining {event.estimated_moves_remaining}. "
+                f"Estimated total moves {event.moves_so_far + event.estimated_moves_remaining}."
+            )
+        elif isinstance(event, SearchResult):
+            self.proposed_route = event.path or ()
+            detail = "Route ready for this snapshot." if event.path else "No route on this snapshot."
+            self.action_status.set(f"{detail} Tiles expanded {event.tiles_expanded}.")
+        else:
+            self.search_marks = {}
+            self.proposed_route = event.planned_route[1:] if event.action == Action.MOVE else ()
+            if event.action == Action.MOVE:
+                detail = f"Moved from {event.position_before} to {event.position_after}."
+            elif event.action == Action.WAIT:
+                detail = f"Waited at {event.position_before}. No route on this snapshot."
+            else:
+                detail = f"Obstacle contact at {event.position_before}."
+            if event.outcome is not None:
+                detail += f" Outcome: {event.outcome.value}."
+            self.action_status.set(f"{detail} Moves traveled: {len(self.simulation.traveled_path) - 1}.")
+        self.draw_board()
+
+    def draw_board(self):
+        marks = dict(self.search_marks)
+        marks.update(dict.fromkeys(self.occupied, "obstacle"))
+        position = self.simulation.position
+        marks[position] = "contact" if position in self.occupied else "agent"
+        self.board.show(
+            self.simulation.scenario.grid, marks, route=self.simulation.traveled_path,
+            proposed_route=self.proposed_route,
+        )
 
 
 class SearchWindow:
@@ -109,6 +269,7 @@ class SearchWindow:
         ttk.Label(content, text="A* search", font=("TkDefaultFont", 20, "bold")).pack(anchor="w")
         controls = ttk.Frame(content, padding=(0, 10))
         controls.pack(fill="x")
+        self.static_controls = controls
         self.map_choice = tk.StringVar(value="Forced detour")
         picker = ttk.Combobox(
             controls, textvariable=self.map_choice, values=tuple(BUNDLED_MAPS),
@@ -128,6 +289,9 @@ class SearchWindow:
         self.comparison = ttk.Frame(self.tabs, padding=10)
         self.tabs.add(self.exploration, text="Search exploration")
         self.tabs.add(self.comparison, text="Final routes")
+        self.dynamic = DynamicPlayback(self.tabs)
+        self.tabs.add(self.dynamic, text="Dynamic simulation")
+        self.tabs.bind("<<NotebookTabChanged>>", self.change_mode)
         self.search_status = tk.StringVar()
         ttk.Label(self.exploration, textvariable=self.search_status, wraplength=680,
                   justify="left").pack(anchor="w")
@@ -153,6 +317,14 @@ class SearchWindow:
             self.final_views.append((summary, view))
 
         self.load_selection()
+
+    def change_mode(self, _event=None):
+        if self.tabs.select() == str(self.dynamic):
+            self.pause()
+            self.static_controls.pack_forget()
+        else:
+            self.dynamic.pause()
+            self.static_controls.pack(fill="x", before=self.tabs)
 
     def load_selection(self, _event=None):
         name = self.map_choice.get()

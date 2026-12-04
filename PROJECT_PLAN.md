@@ -8,7 +8,7 @@ The CS471 scoping worksheet defines the deliverables. The instructor’s feedbac
 - [ ] Agree on the initial map format. Use a rectangular text grid with `S` for start, `E` for extraction, `#` for walls, and `.` for open tiles. Require one start and one extraction tile.
 - [ ] Define path cost as the sum of costs to enter each tile after the start. Start with cost 1 per move. If static maps later include weighted tiles, keep costs at least 1 so the remaining-moves estimate remains a lower bound. Track extraction and capture as terminal game outcomes.
 
-**Exit criteria.** Teammates can explain the grid rules, cost calculation, baseline, and when A* will be called again.
+**Exit criteria.** The demo explains the grid rules, cost calculation, baseline, and when A* runs again.
 
 ## Lesson 36 — Terminal checkpoint
 
@@ -68,4 +68,4 @@ python3 main.py --trace maps/unreachable.txt
 - [ ] Save the trial inputs, raw results, and commands needed to reproduce the tables or charts. Include a successful run and one failure case in the presentation.
 - [ ] Prepare a short defense explaining the heuristic, the cost model, and the measured tradeoff between search effort and path cost. Explain that static optimality applies to each fixed grid and that future patrol changes can alter the best route.
 
-**Exit criteria.** A teammate can reproduce a static A* versus Dijkstra comparison and a dynamic simulation result from the README. The presentation reports both sets of results and explains the simulator’s limitations.
+**Exit criteria.** The README gives reproducible steps for a static A* versus Dijkstra comparison and a dynamic simulation result. The presentation reports both sets of results and explains the simulator’s limitations.

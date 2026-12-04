@@ -3,11 +3,41 @@
 import unittest
 
 from map_loader import parse_map
-from simulation import Action, Outcome, ReplanReason, Scenario, Simulation
+from pathfinding import SearchIteration, SearchResult
+from simulation import Action, Outcome, ReplanReason, Scenario, Simulation, TurnPreview
 from simulation_demo import SCENARIOS
 
 
 class SimulationTests(unittest.TestCase):
+    def test_playback_exposes_replan_and_proposed_route_before_moving(self):
+        scenario = SCENARIOS["reroute"]
+        simulation = Simulation(scenario)
+        first_turn = simulation.step()
+
+        preview = simulation.advance()
+        self.assertIsInstance(preview, TurnPreview)
+        self.assertEqual(preview.newly_blocked, {(0, 3)})
+        self.assertEqual(preview.newly_cleared, {(1, 3)})
+        self.assertEqual(preview.replan_reason, ReplanReason.GRID_CHANGED)
+        self.assertEqual(preview.position, first_turn.position_after)
+        self.assertFalse(preview.reusable_route)
+
+        event = simulation.advance()
+        self.assertIsInstance(event, SearchIteration)
+        self.assertEqual(event.selected, preview.position)
+        while isinstance(event, SearchIteration):
+            self.assertEqual(simulation.position, preview.position)
+            event = simulation.advance()
+        self.assertIsInstance(event, SearchResult)
+        self.assertEqual(event.path[0], preview.position)
+        self.assertEqual(simulation.traveled_path, ((0, 0), (0, 1)))
+
+        resolved = simulation.step()
+        self.assertEqual(resolved.turn, 2)
+        self.assertEqual(resolved.planned_route, event.path)
+        self.assertEqual(simulation.traveled_path[-1], event.path[1])
+        self.assertEqual(simulation.run(), Simulation(scenario).run())
+
     def test_changed_grid_replans_from_current_tile_then_reuses_route(self):
         scenario = SCENARIOS["reroute"]
         simulation = Simulation(scenario)

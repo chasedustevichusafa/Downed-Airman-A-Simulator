@@ -2,10 +2,10 @@
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import FrozenSet, List, Optional, Tuple
+from typing import FrozenSet, Iterator, List, Optional, Tuple, Union
 
 from map_loader import GridMap, Position, parse_map
-from pathfinding import SearchResult, search_steps
+from pathfinding import SearchIteration, SearchResult, search_steps
 
 
 class Action(str, Enum):
@@ -59,6 +59,19 @@ class Scenario:
 
 
 @dataclass(frozen=True)
+class TurnPreview:
+    """The new obstacle snapshot and planning decision before the agent acts."""
+
+    turn: int
+    position: Position
+    blocked_tiles: FrozenSet[Position]
+    newly_blocked: FrozenSet[Position]
+    newly_cleared: FrozenSet[Position]
+    replan_reason: Optional[ReplanReason]
+    reusable_route: Tuple[Position, ...]
+
+
+@dataclass(frozen=True)
 class TurnRecord:
     turn: int
     position_before: Position
@@ -69,6 +82,9 @@ class TurnRecord:
     planned_route: Tuple[Position, ...]
     tiles_expanded: int
     outcome: Optional[Outcome]
+
+
+PlaybackEvent = Union[TurnPreview, SearchIteration, SearchResult, TurnRecord]
 
 
 @dataclass(frozen=True)
@@ -106,8 +122,9 @@ class Simulation:
         self._traveled = [self.position]
         self._remaining_route: Tuple[Position, ...] = ()
         self._last_blocked_tiles: Optional[FrozenSet[Position]] = None
+        self._active_turn: Optional[Iterator[PlaybackEvent]] = None
 
-    def _search_snapshot(self, occupied: FrozenSet[Position]) -> SearchResult:
+    def _snapshot_grid(self, occupied: FrozenSet[Position]) -> GridMap:
         base_grid = self.scenario.grid
         rows = [list(row) for row in base_grid.rows]
         for row, column in occupied:
@@ -115,29 +132,39 @@ class Simulation:
 
         # The current position becomes the search start, even after the
         # agent has left the original start marker on the base map.
-        snapshot = GridMap(tuple("".join(row) for row in rows), self.position, base_grid.goal)
-        for event in search_steps(snapshot):
-            if isinstance(event, SearchResult):
-                return event
-        raise RuntimeError("A* ended without reporting a result.")
+        return GridMap(tuple("".join(row) for row in rows), self.position, base_grid.goal)
 
-    def step(self) -> TurnRecord:
-        """Move obstacles first, then resolve one agent action on that snapshot."""
+    @property
+    def traveled_path(self) -> Tuple[Position, ...]:
+        return tuple(self._traveled)
+
+    def advance(self) -> PlaybackEvent:
+        """Show the next snapshot, search step, proposed route, or resolved turn."""
         if self.outcome is not None:
             raise ValueError("This simulation has already finished.")
+        if self._active_turn is None:
+            self._active_turn = self._turn_events()
+        event = next(self._active_turn)
+        if isinstance(event, TurnRecord):
+            self._active_turn = None
+        return event
 
+    def step(self) -> TurnRecord:
+        """Finish one turn, including any search already started by playback."""
+        while True:
+            event = self.advance()
+            if isinstance(event, TurnRecord):
+                return event
+
+    def _turn_events(self) -> Iterator[PlaybackEvent]:
         turn = len(self._turns) + 1
         occupied = self.scenario.blocked_tiles(turn)
         previous = self.position
         replan_reason = None
         planned_route: Tuple[Position, ...] = ()
         tiles_expanded = 0
-
-        if previous in occupied:
-            # Contact ends the turn before the agent can plan or move.
-            action = Action.CONTACT
-            self.outcome = Outcome.CAPTURE
-        else:
+        contact = previous in occupied
+        if not contact:
             if self._last_blocked_tiles is None:
                 replan_reason = ReplanReason.INITIAL_PLAN
             elif occupied != self._last_blocked_tiles:
@@ -145,10 +172,28 @@ class Simulation:
             elif not self._remaining_route:
                 replan_reason = ReplanReason.NO_REUSABLE_ROUTE
 
+        old_occupied = (
+            self.scenario.blocked_tiles(0) if self._last_blocked_tiles is None
+            else self._last_blocked_tiles
+        )
+        yield TurnPreview(
+            turn, previous, occupied, occupied - old_occupied, old_occupied - occupied,
+            replan_reason, self._remaining_route if replan_reason is None and not contact else (),
+        )
+
+        if contact:
+            # Contact ends the turn before the agent can plan or move.
+            action = Action.CONTACT
+            self.outcome = Outcome.CAPTURE
+        else:
             if replan_reason is not None:
-                result = self._search_snapshot(occupied)
-                self._remaining_route = result.path or ()
-                tiles_expanded = result.tiles_expanded
+                # Yield the real search steps and the proposed route before
+                # applying the move. Batch runs consume the same events.
+                for event in search_steps(self._snapshot_grid(occupied)):
+                    if isinstance(event, SearchResult):
+                        self._remaining_route = event.path or ()
+                        tiles_expanded = event.tiles_expanded
+                    yield event
 
             planned_route = self._remaining_route
             if planned_route:
@@ -172,7 +217,7 @@ class Simulation:
             replan_reason, planned_route, tiles_expanded, self.outcome,
         )
         self._turns.append(record)
-        return record
+        yield record
 
     def run(self) -> SimulationResult:
         """Finish the scenario and return all records, including manual steps."""

@@ -4,33 +4,19 @@ Build and test the full Python desktop app on `codex/astar-desktop-app` for Wind
 
 This plan follows the [scoping worksheet](CS471%20Final%20Project%20Scoping%20Worksheet.docx), the [instructor feedback](feedback%20for%20the%20final%20project%20scoping%20worksheet.md), and the [course milestone plan](PROJECT_PLAN.md).
 
-The desktop branch has a static viewer with playback controls, bundled and custom maps, and a separate **Final routes** view. It draws the A* and Dijkstra routes on clean grids side by side and reports path cost and tiles expanded. The open comparison map demonstrates equal cost of eight moves with different search effort. The deterministic simulation runs through `simulation_demo.py`. The [evaluation report](evaluation/README.md) documents the completed static and dynamic experiments. The full map menu, desktop playback for dynamic scenarios, and remaining platform checks are still planned.
+The desktop branch has a static viewer with playback controls, bundled and custom maps, and a separate **Final routes** view. It draws the A* and Dijkstra routes on clean grids side by side and reports path cost and tiles expanded. The open comparison map demonstrates equal cost of eight moves with different search effort. The deterministic simulation runs through the **Dynamic simulation** tab or `simulation_demo.py`. The [evaluation report](evaluation/README.md) documents the completed static and dynamic experiments. The full map menu, loading saved trial results in the desktop app, and remaining platform checks are still planned.
 
 ## What the checkpoint feedback changes
 
-The instructor confirmed optimal static paths, clean handling of unreachable goals, useful search visualization, and all 14 tests on the submitted checkpoint. The immediate correction is **individual accountability**. The final project priorities are **scripted moving patrols and replanning**, followed by a reproducible **A* versus Dijkstra comparison** and a clear distinction between static optimality and mission success.
+The instructor confirmed optimal static paths, clean handling of unreachable goals, useful search visualization, and all 14 tests on the submitted checkpoint. The final project priorities are **scripted moving patrols and replanning**, followed by a reproducible **A* versus Dijkstra comparison** and a clear distinction between static optimality and mission success.
 
 | Order | Deliverable | Evidence to review together |
 | --- | --- | --- |
-| 1 | Confirm who did what and assign the remaining work. | Each teammate has a named, verified checkpoint contribution and a specific remaining responsibility with an acceptance check. |
-| 2 | Build the deterministic simulation and its tests. | One trace shows the grid change and a fresh A* search from the current tile. Recorded scenarios cover extraction, capture, waiting, and timeout. |
-| 3 | Run the static baseline comparison and dynamic mission trials. | A teammate can regenerate both result tables from recorded inputs and commands. |
-| 4 | Connect the dynamic model to desktop playback and finish the defense. | A reviewer can play a reroute, inspect the separate final route graphs, and explain the difference between solution quality, search effort, and mission outcome. |
+| 1 | Build the deterministic simulation and its tests. | One trace shows the grid change and a fresh A* search from the current tile. Recorded scenarios cover extraction, capture, waiting, and timeout. |
+| 2 | Run the static baseline comparison and dynamic mission trials. | Both result tables can be regenerated from recorded inputs and commands. |
+| 3 | Connect the dynamic model to desktop playback and finish the defense. | A reviewer can play a reroute, inspect the separate final route graphs, and explain the difference between solution quality, search effort, and mission outcome. |
 
 Complete the simulation and experiment runner before optional menu polish or installers. Keep the working terminal checkpoint and the existing **Final routes** view available throughout development.
-
-### Record individual contributions
-
-The checkpoint paragraph describes the team contribution as even. The final submission needs specifics for each member. At the next team check-in, have each member name their work, point to evidence, and confirm their remaining responsibility. Use Git history as one source alongside pull requests, test output, design notes, and teammate confirmation. Credit both people for pair work and state each person's role.
-
-| Field | What each teammate should supply |
-| --- | --- |
-| Name and completed work | A specific technical contribution, the files or behavior affected, and the member's role. For example, “implemented the map parser” or “designed and verified the unreachable fixture.” |
-| Evidence | A commit, pull request, code section, test, or reproducible demonstration. Ask the teammate to confirm any attribution the repository cannot establish. |
-| Remaining responsibility | One bounded deliverable and an acceptance check. Possible workstreams are the simulation and fixtures, experiment runner and analysis, and desktop playback and verification. Assign names together. |
-| Review and handoff | A second teammate who can run the acceptance check, plus the command or steps they should use. |
-
-Put the confirmed assignments in a named **Team Contributions** section of the feature-branch README. Update it as work lands and carry the same attributions into the final defense. Treat the table as open until every teammate has confirmed their entry.
 
 ## What the finished app should demonstrate
 
@@ -62,7 +48,7 @@ Put the confirmed assignments in a named **Team Contributions** section of the f
 
 ## 3. Add a deterministic dynamic simulation
 
-The simulation engine and four terminal replays are implemented in `simulation.py` and `simulation_demo.py`. The desktop controls below are the next interface work for this milestone.
+The simulation engine, desktop playback, and four terminal replays are implemented in `simulation.py`, `gui.py`, and `simulation_demo.py`.
 
 Start with repeatable fictional scenarios where scripted moving obstacles change which grid cells are available. This is the proposed interpretation of the instructor’s synthetic patrol feedback. The original worksheet described sightlines, active pursuit, and separate enemy and drone behavior. The first complete app uses scripted grid pieces and tile contact for capture, with no sightline or pursuit model. Record that scope decision in the final presentation so the evaluation claims match what the simulator does.
 
@@ -76,7 +62,7 @@ Start with repeatable fictional scenarios where scripted moving obstacles change
 
 1. Put the simulation rules and state in a Python module that can run without a window. Keep the scenario definitions and expected outcomes separate from the desktop drawing code. Validate the base map, the scripted pieces' positions, and the positive turn limit when a scenario loads.
 2. Record the turn number, position before and after the turn, occupied cells for that snapshot, whether a search ran, tiles expanded, and the action taken. Log a distinct reason when the current snapshot has no route. Track the path actually traveled independently from the route currently proposed by A*.
-3. Test the order with tiny scenarios. Have a second teammate check fixture expectations by hand before using them as the assertions.
+3. Test the order with tiny scenarios. Check fixture expectations by hand before using them as assertions.
 
 | Simulation fixture | Acceptance check |
 | --- | --- |
@@ -93,7 +79,7 @@ Start with repeatable fictional scenarios where scripted moving obstacles change
 
 The command-line runner, saved inputs and results, and individual trial replays are implemented. Loading the results for review in the desktop interface remains planned.
 
-Keep the experiment runner independent of the desktop window so a teammate can repeat the results without opening it. Use the same simulation and search functions as the app. Save trial records as comma-separated values and let the app load those results for review.
+Keep the experiment runner independent of the desktop window so the results can be reproduced from the terminal. Use the same simulation and search functions as the app. Save trial records as comma-separated values and let the app load those results for review.
 
 | Experiment | Inputs and controls | Report |
 | --- | --- | --- |
@@ -112,7 +98,7 @@ Keep the experiment runner independent of the desktop window so a teammate can r
 4. Present static cost agreement and expansion differences in their own table. In a separate dynamic table, group by size and condition and show the total runs, success rate, capture and timeout counts, and completed-run cost with its sample size. When a group has zero successful runs, mark the completed-run cost unavailable. Keep failed-run expansion counts in the effort summary.
 5. State the limits of each result in the defense. Static cost agreement applies to one fixed grid. In the dynamic experiment, each replan solves its snapshot. A mission can still fail after an optimal replan because the next snapshot may differ or the run may reach its turn limit.
 
-**Ready when:** A teammate can regenerate both reports, verify the static cost agreement, and replay a dynamic success and failure from the recorded inputs.
+**Ready when:** Both reports regenerate, the static costs agree, and the recorded inputs replay a dynamic success and failure.
 
 ## 5. Verify before proposing a merge
 
@@ -123,6 +109,5 @@ Keep the experiment runner independent of the desktop window so a teammate can r
 | Playback tests | Pause, single-step, speed changes, reset, and map changes behave consistently. A timer from a canceled run cannot advance another run. |
 | Cross-platform test | On Windows, macOS, and Linux, record the Python and Tk versions and verify launch, file selection, resizing, timed playback, keyboard navigation, and clean close. Check 40 × 40, 40 × 5, and 5 × 40 grids. |
 | Reproducibility | Run the automated checks and both experiments from a clean checkout using the README. Record the commit tested and the platform results. |
-| Individual accountability | Every teammate has confirmed named contributions with evidence and a remaining responsibility. The README, final submission, and defense agree. |
 
-The first release runs from source. Package standalone installers after the source release has been tested if the class needs them. Prepare a feature-branch review with screenshots, a short demo recording, the evaluation results, and any platform checks still pending. Merge only after the whole app has been reviewed and the team explicitly approves bringing it into `main`.
+The first release runs from source. Package standalone installers after the source release has been tested if the class needs them. Prepare a feature-branch review with screenshots, a short demo recording, the evaluation results, and any platform checks still pending. Merge into `main` only after review and explicit approval.
