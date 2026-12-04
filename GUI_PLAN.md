@@ -4,7 +4,7 @@ Build and test the full Python desktop app on `codex/astar-desktop-app` for Wind
 
 This plan follows the [scoping worksheet](CS471%20Final%20Project%20Scoping%20Worksheet.docx), the [instructor feedback](feedback%20for%20the%20final%20project%20scoping%20worksheet.md), and the [course milestone plan](PROJECT_PLAN.md).
 
-The desktop branch has a static viewer with playback controls, bundled and custom maps, and a separate **Final routes** view. It draws the A* and Dijkstra routes on clean grids side by side and reports path cost and tiles expanded. The open comparison map demonstrates equal cost of eight moves with different search effort. The deterministic simulation runs through `simulation_demo.py`. The full map menu, desktop playback for dynamic scenarios, experiment runner, and remaining platform checks are still planned.
+The desktop branch has a static viewer with playback controls, bundled and custom maps, and a separate **Final routes** view. It draws the A* and Dijkstra routes on clean grids side by side and reports path cost and tiles expanded. The open comparison map demonstrates equal cost of eight moves with different search effort. The deterministic simulation runs through `simulation_demo.py`. The [evaluation report](evaluation/README.md) documents the completed static and dynamic experiments. The full map menu, desktop playback for dynamic scenarios, and remaining platform checks are still planned.
 
 ## What the checkpoint feedback changes
 
@@ -90,6 +90,8 @@ Start with repeatable fictional scenarios where scripted moving obstacles change
 **Ready when:** Replaying the same scenario produces the same positions, reroutes, costs, expansion counts, and outcome. A test confirms that a fresh search starts from the current tile after a change. The screen distinguishes waiting for a route from a finished run.
 
 ## 4. Collect and display Lesson 41 evidence
+
+The command-line runner, saved inputs and results, and individual trial replays are implemented. Loading the results for review in the desktop interface remains planned.
 
 Keep the experiment runner independent of the desktop window so a teammate can repeat the results without opening it. Use the same simulation and search functions as the app. Save trial records as comma-separated values and let the app load those results for review.
 

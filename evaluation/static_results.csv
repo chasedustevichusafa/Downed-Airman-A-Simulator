@@ -1,0 +1,23 @@
+map_id,rows,columns,algorithm,reachable,path_cost,tiles_expanded
+direct,1,5,A*,True,4,4
+direct,1,5,Dijkstra,True,4,4
+detour,2,5,A*,True,6,8
+detour,2,5,Dijkstra,True,6,8
+unreachable,2,3,A*,False,,2
+unreachable,2,3,Dijkstra,False,,2
+comparison,5,9,A*,True,8,8
+comparison,5,9,Dijkstra,True,8,30
+7x7-Open grid,7,7,A*,True,6,6
+7x7-Open grid,7,7,Dijkstra,True,6,21
+7x7-Staggered gates,7,7,A*,True,18,31
+7x7-Staggered gates,7,7,Dijkstra,True,18,31
+11x11-Open grid,11,11,A*,True,10,10
+11x11-Open grid,11,11,Dijkstra,True,10,55
+11x11-Staggered gates,11,11,A*,True,30,91
+11x11-Staggered gates,11,11,Dijkstra,True,30,91
+15x15-Open grid,15,15,A*,True,14,14
+15x15-Open grid,15,15,Dijkstra,True,14,105
+15x15-Staggered gates,15,15,A*,True,42,183
+15x15-Staggered gates,15,15,Dijkstra,True,42,183
+dead-end-maze,9,13,A*,True,28,68
+dead-end-maze,9,13,Dijkstra,True,28,68

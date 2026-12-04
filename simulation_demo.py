@@ -26,10 +26,8 @@ SCENARIOS = {
 }
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("scenario", choices=SCENARIOS, nargs="?", default="reroute")
-    scenario = SCENARIOS[parser.parse_args().scenario]
+def print_replay(scenario: Scenario) -> None:
+    """Print the turn-by-turn trace for a bundled or recorded scenario."""
     result = Simulation(scenario).run()
 
     print(f"Scenario: {scenario.name}")
@@ -56,6 +54,12 @@ def main() -> None:
         f"Movement cost: {result.movement_cost} | Waits: {result.waits} | "
         f"Searches: {result.replans} | Total tiles expanded: {result.tiles_expanded}"
     )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("scenario", choices=SCENARIOS, nargs="?", default="reroute")
+    print_replay(SCENARIOS[parser.parse_args().scenario])
 
 
 if __name__ == "__main__":

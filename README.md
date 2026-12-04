@@ -44,11 +44,11 @@ python3 main.py --trace maps/unreachable.txt
 python3 -m unittest discover -s tests -v
 ```
 
-The suite should report **20 tests** and finish with `OK`. It checks map validation, expected path costs, unreachable goals, terminal playback, and the dynamic simulation.
+The suite should report **22 tests** and finish with `OK`. It checks map validation, expected path costs, unreachable goals, terminal playback, the dynamic simulation, and experiment pairing.
 
 ## Project Status
 
-The Lesson 36 terminal checkpoint is implemented. The desktop branch also has a turn-based simulation with a terminal replay. Desktop playback for dynamic scenarios and the Lesson 41 experiments are planned. The final evaluation will compare A* with Dijkstra on static maps and measure path cost, tiles expanded, and extraction rate in reproducible dynamic simulations.
+The Lesson 36 terminal checkpoint is implemented. The desktop branch also has a turn-based simulation with a terminal replay and reproducible Lesson 41 experiments. Desktop playback for dynamic scenarios is planned.
 
 - [Project scoping worksheet](CS471%20Final%20Project%20Scoping%20Worksheet.docx)
 - [Milestone plan and exit criteria](PROJECT_PLAN.md)
@@ -86,6 +86,10 @@ python3 simulation_demo.py timeout
 
 Each turn logs the occupied tiles, any new search and its expansion count, and the action taken. The proposed route applies to the current snapshot. The traveled path records only actual moves. Each move costs one unit and waits add no movement cost. Obstacle scripts list their initial tile and subsequent turn positions. Each piece stays on its last tile once its script ends.
 
+## Lesson 41 evaluation
+
+Read the [evaluation report](evaluation/README.md) for the reproduction commands, saved inputs, raw results, and individual trial replays. A* and Dijkstra agreed on all 11 static maps. In the separate mission experiment, 61 of 120 moving runs extracted compared with 85 of 120 matched stationary runs. Both dynamic conditions used A*.
+
 ## Try the interactive map menu
 
 Run `python3 main.py` from the repository root in a terminal. Enter the number of rows and columns, each from 5 to 40, then choose a layout. Choices 1 through 5 are fixed for each size.
@@ -119,6 +123,11 @@ The terminal leaves one space between tiles so equal row and column counts look 
 Follow the numbered comments in [pathfinding.py](pathfinding.py) to see each step in code.
 
 ## Contribution Log
+
+### 2026-12-04 09:06 MST — Run and save the Lesson 41 experiments
+
+- Added `experiments.py` to compare A* with Dijkstra on 11 static maps and run 120 matched moving and stationary pairs across three sizes. Saved exact inputs, per-run results, interpretation, and replay commands in `evaluation/`.
+- All twenty-two tests passed. Regenerated the four evaluation files byte for byte in a temporary directory, checked the paired counts, and replayed the documented extraction, capture, and timeout examples.
 
 ### 2026-12-04 09:01 MST — Implement deterministic changing-grid simulation
 
