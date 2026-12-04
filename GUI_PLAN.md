@@ -4,7 +4,7 @@ Build and test the full Python desktop app on `codex/astar-desktop-app` for Wind
 
 This plan follows the [scoping worksheet](CS471%20Final%20Project%20Scoping%20Worksheet.docx), the [instructor feedback](feedback%20for%20the%20final%20project%20scoping%20worksheet.md), and the [course milestone plan](PROJECT_PLAN.md).
 
-The desktop branch now has a static viewer with playback controls, bundled and custom maps, and a separate **Final routes** view. It draws the A* and Dijkstra routes on clean grids side by side and reports path cost and tiles expanded. The open comparison map demonstrates equal cost of eight moves with different search effort. The full map menu, dynamic simulation, experiment runner, and remaining platform checks are still planned.
+The desktop branch has a static viewer with playback controls, bundled and custom maps, and a separate **Final routes** view. It draws the A* and Dijkstra routes on clean grids side by side and reports path cost and tiles expanded. The open comparison map demonstrates equal cost of eight moves with different search effort. The deterministic simulation runs through `simulation_demo.py`. The full map menu, desktop playback for dynamic scenarios, experiment runner, and remaining platform checks are still planned.
 
 ## What the checkpoint feedback changes
 
@@ -61,6 +61,8 @@ Put the confirmed assignments in a named **Team Contributions** section of the f
 **Ready when:** The detour returns six moves in both interfaces. On the 9 × 13 maze, the user can pause on a dead end, step once, and resume to the 28-move final route.
 
 ## 3. Add a deterministic dynamic simulation
+
+The simulation engine and four terminal replays are implemented in `simulation.py` and `simulation_demo.py`. The desktop controls below are the next interface work for this milestone.
 
 Start with repeatable fictional scenarios where scripted moving obstacles change which grid cells are available. This is the proposed interpretation of the instructor’s synthetic patrol feedback. The original worksheet described sightlines, active pursuit, and separate enemy and drone behavior. The first complete app uses scripted grid pieces and tile contact for capture, with no sightline or pursuit model. Record that scope decision in the final presentation so the evaluation claims match what the simulator does.
 

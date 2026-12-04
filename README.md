@@ -44,11 +44,11 @@ python3 main.py --trace maps/unreachable.txt
 python3 -m unittest discover -s tests -v
 ```
 
-The suite should report **15 tests** and finish with `OK`. It checks map validation, expected path costs, unreachable goals, the terminal menu, and trace behavior.
+The suite should report **20 tests** and finish with `OK`. It checks map validation, expected path costs, unreachable goals, terminal playback, and the dynamic simulation.
 
 ## Project Status
 
-The Lesson 36 terminal checkpoint is implemented. Dynamic simulation and the Lesson 41 evaluation are later milestones. The final evaluation compares A* with Dijkstra on static maps and measures path cost, nodes expanded, and extraction rate in reproducible dynamic simulations.
+The Lesson 36 terminal checkpoint is implemented. The desktop branch also has a turn-based simulation with a terminal replay. Desktop playback for dynamic scenarios and the Lesson 41 experiments are planned. The final evaluation will compare A* with Dijkstra on static maps and measure path cost, tiles expanded, and extraction rate in reproducible dynamic simulations.
 
 - [Project scoping worksheet](CS471%20Final%20Project%20Scoping%20Worksheet.docx)
 - [Milestone plan and exit criteria](PROJECT_PLAN.md)
@@ -65,6 +65,26 @@ On the desktop feature branch, run `python3 gui.py` from the repository folder. 
 3. Check that both find a path cost of 8. A* expands 8 tiles and Dijkstra expands 30 on this map. A tile counts as expanded when the algorithm checks its neighbors. Each move costs one unit.
 
 Try **Forced detour** for the familiar six-move path, or **Unreachable goal** to see both algorithms finish without drawing a route. The terminal checkpoint commands above still work.
+
+## Replay a changing grid
+
+Run these commands from the repository folder:
+
+```sh
+python3 simulation_demo.py reroute
+python3 simulation_demo.py wait
+python3 simulation_demo.py capture
+python3 simulation_demo.py timeout
+```
+
+| Scenario | Expected result |
+| --- | --- |
+| `reroute` | The grid changes on turn 2 and A* starts over from `(0, 1)`. Extraction takes six moves and two searches. |
+| `wait` | The first snapshot has no route. The agent waits once, then reaches extraction in two moves on the last allowed turn. |
+| `capture` | A scripted piece reaches the agent’s tile. The simulation ends before the agent searches or moves. |
+| `timeout` | The route stays blocked. The agent waits twice and the simulation ends with zero movement cost. |
+
+Each turn logs the occupied tiles, any new search and its expansion count, and the action taken. The proposed route applies to the current snapshot. The traveled path records only actual moves. Each move costs one unit and waits add no movement cost. Obstacle scripts list their initial tile and subsequent turn positions. Each piece stays on its last tile once its script ends.
 
 ## Try the interactive map menu
 
@@ -99,6 +119,11 @@ The terminal leaves one space between tiles so equal row and column counts look 
 Follow the numbered comments in [pathfinding.py](pathfinding.py) to see each step in code.
 
 ## Contribution Log
+
+### 2026-12-04 09:01 MST — Implement deterministic changing-grid simulation
+
+- Added `simulation.py` for turn rules, fresh A* searches on changed grids, route reuse, and structured move, wait, contact, and outcome records. Added `simulation_demo.py` with four reproducible scenarios and documented the replay commands.
+- Added five tests in `tests/test_simulation.py`. All twenty tests passed. Verified all four replay commands and the existing terminal detour and unreachable demonstrations.
 
 ### 2026-12-04 08:53 MST — Turn checkpoint feedback into a final project plan
 
