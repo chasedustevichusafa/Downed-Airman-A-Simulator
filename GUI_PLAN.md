@@ -6,6 +6,49 @@ This plan follows the [scoping worksheet](CS471%20Final%20Project%20Scoping%20Wo
 
 The desktop branch has a static viewer with playback controls, bundled and custom maps, and a separate **Final routes** view. It draws the A* and Dijkstra routes on clean grids side by side and reports path cost and tiles expanded. The open comparison map demonstrates equal cost of eight moves with different search effort. The deterministic simulation runs through the **Dynamic simulation** tab or `simulation_demo.py`. The [evaluation report](evaluation/README.md) documents the completed static and dynamic experiments. The full map menu, loading saved trial results in the desktop app, and remaining platform checks are still planned.
 
+## Lesson 41 rubric closeout
+
+The [final project rubric](471_Final_Project_Rubric.pdf) allocates 150 points to the technical deliverable and 25 to the presentation and oral defense. The earlier 25-point design worksheet and 50-point functional checkpoint already have evidence in the worksheet, [checkpoint walkthrough](README.md#grading-walkthrough), and regression tests. Keep those demonstrations working. Prioritize the math explanation, independent validation, experimental figures, and failure analysis before adding desktop conveniences.
+
+| Rubric criterion | Evidence already in the project | Work needed before submission |
+| --- | --- | --- |
+| Algorithm and math integrity (45) | Standard A* with a consistent open-grid estimate, four-way unit-cost moves, and fresh replanning. Known-answer maps test success and exhaustion. | Add the mathematical model and an automated independent shortest-path check. Explain queue priority, stopping, and the limits of snapshot optimality. |
+| Proof of learning or optimization (40) | Eleven paired static comparisons and 120 matched moving/stationary runs, with raw data and reproducible commands. | Add baseline figures, paired effect sizes and uncertainty, and a clear explanation of what was optimized. |
+| Tactical analysis (35) | The turn trace distinguishes proposed routes, actual movement, waiting, capture, and timeout. Recorded examples include success and failure. | Write an applied analysis of the fictional extraction task with a paired replay, failure modes, measured tradeoffs, and model limits. |
+| Code and documentation (30) | Separate map, search, simulation, experiment, and desktop modules. The README has a walkthrough and there are 23 passing tests. | Rehearse the exact submission revision from a clean checkout. Document assumptions, setup, tests, and known limits. Verify the code paths used in the defense. |
+| Operational brief (15) | Terminal demo, static route graphs, dynamic desktop playback, and a reproducible results report. | Prepare and time a short walkthrough that links the working agent to the evidence and its implications. |
+| Logic defense (10) | Search and simulation logs give concrete decisions to discuss. | Practice explaining the calculations and code independently, including at least one successful search, one stale queue entry or tied priority, one replan, and one failure. |
+
+### First, make the mathematical contract and correctness evidence explicit
+
+- Define the static state as a grid coordinate. Define the dynamic state as the agent coordinate, scripted obstacle positions, and turn number. State what the agent observes before planning, the allowed moves and waits, and when extraction, tile contact, or the turn limit ends a run. Give the update order. One actual move costs one unit, waits consume a turn, and terminal outcomes are reported separately from path cost. Explain the worksheet's proposed game rewards as a scope decision and describe the scoring actually implemented.
+- Walk through the detour trace with concrete values. The start has zero moves so far and an estimate of four. The first legal step down has one move so far and an estimate of five. Explain why a legal move changes the estimate by at most one, why walls cannot make the estimate too high, and why selecting the goal from the queue proves the shortest cost on that grid. Show where the code discards outdated entries and reconstructs the route.
+- Add a small independent breadth-first search oracle in tests for the unit-cost model. Compare reachability, path length, and returned route legality across a deterministic set of small wall layouts, including a reachable tie and a disconnected goal. A* and Dijkstra currently share search code, so agreement between them alone can miss a shared bug.
+- Include the existing dynamic assertions in the final check. The changed snapshot must trigger a new search from the current tile, a stable snapshot can reuse its route, and a failed snapshot search cannot move the agent. Keep A* as the core algorithm and use Dijkstra for the static experimental baseline.
+
+### Then add figures and statistical context to the evaluation
+
+- Generate a static comparison figure directly from `evaluation/static_results.csv`. For each map, show the two expansion counts together, and label the shared optimal cost or unreachable result. Include the 8-versus-30 open grid and the tied dead-end maze. Report the number of wins, ties, and losses and summarize the per-map expansion differences. Treat the maps as a fixed test set.
+- Generate a separate figure from `evaluation/dynamic_results.csv` with extraction rates by size and condition. Label denominators and show capture and timeout counts. Report the overall moving-minus-stationary difference and a 95% interval obtained by resampling whole trial pairs within each size with a recorded seed. Keep the pair intact when resampling. Show the four paired outcomes so the reader can see where motion opened a route as well as where it prevented extraction.
+- Describe the current result as **search optimization**. The evidence is equal static costs and fewer expansions on some maps. The dynamic experiment uses the same A* policy in both conditions and measures mission outcomes under scripted changes. Show the successful-run sample size beside completed-route cost, and include failed runs when summarizing search effort. Keep the figure generation command, source data, and interpretation together so the figures can be rebuilt.
+
+### Finish the applied analysis and rehearse the defense
+
+- Use `11x11-21` as a paired example. The moving run plans successfully on turns 1 and 2, moves twice, then ends at tile contact on turn 3. The stationary run extracts from the same starting setup. Explain the implications for the fictional task. A valid snapshot plan provides a useful next move, while later changes can invalidate it or terminate the run.
+- Discuss a temporary route loss and a timeout alongside the captured run. Explain how waiting consumes time, how repeated searches add computational effort, and why averages over successful runs alone cannot describe all mission outcomes. Bound conclusions to the simplified grid, scripted obstacle movement, tile-contact rule, selected layouts, and turn limits.
+- Prepare a short presentation in this order: fictional task and architecture, live six-move detour, a replan and the recorded failure, static comparison figure, dynamic result figure, and limitations. Time the rehearsal against the course allotment. Keep terminal replay commands and figures ready if the desktop window cannot be opened during the defense.
+- Re-run the tests and both experiments from a clean copy of the submission revision. Verify the figures against the raw files, record the Python and platform versions actually tested, and confirm that the README commands resolve all inputs. Use the oral rehearsal to verify that the search, simulation, and evaluation code can be explained down to the relevant decisions and calculations.
+
+**Ready for submission when** the mathematical model, independent tests, two reproducible figures, applied analysis, and rehearsed demonstration are all available with the same revision. Keep the branch review and merge decision separate from this rubric check.
+
+### Verification results and next steps
+
+The [technical brief](DEFENSE.md) now contains the math model, a tied-priority walkthrough, the fictional failure analysis, and a five-minute rehearsal sequence. The [evaluation report](evaluation/README.md) includes both figures and the paired extraction interval. A fresh candidate copy passed 25 tests, including the independent check of all 1,024 small wall layouts, and reproduced all six saved evaluation files byte for byte. The terminal replay confirmed the six-move detour, a replan, a recoverable wait, a timeout, and the matched capture/extraction example.
+
+1. **Do a timed spoken rehearsal.** Use the five-minute sequence in the technical brief, adjust for the assigned time, and practice explaining the queue tie, stopping rule, snapshot change, and interpretation of the paired interval. Treat the scripted command check as a technical rehearsal. The spoken defense is still to be rehearsed.
+2. **Complete platform checks.** The desktop walkthrough has been exercised on macOS. Run launch, file picker, resizing, playback, and clean-close checks on Windows and Linux and record the versions and outcomes before making a cross-platform support claim.
+3. **Freeze the submission revision.** Keep the final figures, raw data, report, and brief together. Confirm the exact revision used for grading with the reproduction commands and keep terminal replays ready as a demo fallback.
+
 ## What the checkpoint feedback changes
 
 The instructor confirmed optimal static paths, clean handling of unreachable goals, useful search visualization, and all 14 tests on the submitted checkpoint. The final project priorities are **scripted moving patrols and replanning**, followed by a reproducible **A* versus Dijkstra comparison** and a clear distinction between static optimality and mission success.

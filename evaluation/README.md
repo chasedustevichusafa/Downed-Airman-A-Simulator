@@ -10,6 +10,7 @@ python3 experiments.py run --directory evaluation
 ```
 
 The [input manifest](inputs.json) contains each grid, turn limit, and full obstacle script. The raw outputs contain one row per [static search](static_results.csv) and one row per [simulation run](dynamic_results.csv).
+Generate the [static figure](static_comparison.png) and [dynamic figure](dynamic_extraction.png) from those files with `python3 evaluation_figures.py --directory evaluation` after installing the optional plotting dependency listed in `requirements-figures.txt`.
 
 ## Static shortest-path comparison
 
@@ -51,6 +52,8 @@ The input set has 40 pairs per size and balances five layouts at each size. Scri
 Across **120 matched pairs**, both runs extracted in 53 pairs, only the moving run extracted in 8, only the stationary run extracted in 32, and neither extracted in 27.
 
 The moving condition had 50.8% extraction versus 70.8% for stationary, a difference of -20.0 percentage points (moving minus stationary). The paired counts show that movement sometimes opened a route as well as sometimes preventing extraction.
+
+The pooled 95% paired bootstrap interval is **[-30.0, -10.8] percentage points**. The 10,000 resamples (seed 47141) keep moving and stationary results together and sample within each grid size. The interval describes variability under this synthetic sampling design and does not extrapolate to other environments.
 
 Extraction rate uses all runs in each group. Movement cost counts only actual moves. The completed-cost mean includes successful runs only, and its sample size is shown because the two conditions can succeed on different maps. Mean waits, searches, and tiles expanded include failed runs. Searches include the initial plan.
 

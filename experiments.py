@@ -19,6 +19,8 @@ MAP_DIRECTORY = Path(__file__).resolve().parent / "maps"
 SIZES = (7, 11, 15)
 TRIALS_PER_SIZE = 40
 DEFAULT_SEED = 471
+BOOTSTRAP_SEED = 47141
+BOOTSTRAP_DRAWS = 10_000
 
 
 def generate_inputs(seed):
@@ -147,6 +149,45 @@ def write_manifest(path, manifest):
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def paired_extraction_intervals(records, *, seed=BOOTSTRAP_SEED, draws=BOOTSTRAP_DRAWS):
+    """Return moving-minus-stationary effects and percentile intervals by size."""
+    pairs_by_size = defaultdict(dict)
+    for record in records:
+        size = (int(record["rows"]), int(record["columns"]))
+        pair = pairs_by_size[size].setdefault(record["trial_id"], {})
+        pair[record["condition"]] = int(record["outcome"] == Outcome.EXTRACTION)
+
+    differences = {
+        size: [pair["moving"] - pair["stationary"] for _, pair in sorted(pairs.items())]
+        for size, pairs in sorted(pairs_by_size.items())
+    }
+    combined = [value for values in differences.values() for value in values]
+    generator = Random(seed)
+    samples = {size: [] for size in differences}
+    pooled_samples = []
+    for _ in range(draws):
+        total = 0
+        for size, values in differences.items():
+            # A value is the outcome difference for one complete trial pair.
+            # Resampling within sizes preserves the original size weights.
+            sampled_sum = sum(generator.choices(values, k=len(values)))
+            samples[size].append(sampled_sum / len(values))
+            total += sampled_sum
+        pooled_samples.append(total / len(combined))
+
+    def summarize(values, replicates):
+        ordered = sorted(replicates)
+        lower = ordered[int(0.025 * (len(ordered) - 1))]
+        upper = ordered[int(0.975 * (len(ordered) - 1))]
+        return mean(values), lower, upper
+
+    intervals = {
+        size: summarize(values, samples[size]) for size, values in differences.items()
+    }
+    intervals["All sizes"] = summarize(combined, pooled_samples)
+    return intervals
+
+
 def build_report(static_records, dynamic_records, seed):
     """Summarize static search results and changing-grid outcomes separately."""
     lines = [
@@ -165,6 +206,9 @@ def build_report(static_records, dynamic_records, seed):
         "The [input manifest](inputs.json) contains each grid, turn limit, and full obstacle script. "
         "The raw outputs contain one row per [static search](static_results.csv) and "
         "one row per [simulation run](dynamic_results.csv).",
+        "Generate the [static figure](static_comparison.png) and [dynamic figure](dynamic_extraction.png) "
+        "from those files with `python3 evaluation_figures.py --directory evaluation` after installing "
+        "the optional plotting dependency listed in `requirements-figures.txt`.",
         "",
         "## Static shortest-path comparison",
         "",
@@ -251,6 +295,7 @@ def build_report(static_records, dynamic_records, seed):
     stationary = groups[("All sizes", "stationary")]
     moving_rate = mean(record["outcome"] == Outcome.EXTRACTION for record in moving)
     stationary_rate = mean(record["outcome"] == Outcome.EXTRACTION for record in stationary)
+    _, lower, upper = paired_extraction_intervals(dynamic_records)["All sizes"]
     lines.extend((
         "",
         f"Across **{len(matched)} matched pairs**, both runs extracted in "
@@ -263,6 +308,12 @@ def build_report(static_records, dynamic_records, seed):
         f"for stationary, a difference of {(moving_rate - stationary_rate) * 100:+.1f} percentage "
         "points (moving minus stationary). The paired counts show that movement sometimes "
         "opened a route as well as sometimes preventing extraction.",
+        "",
+        f"The pooled 95% paired bootstrap interval is **[{lower * 100:+.1f}, "
+        f"{upper * 100:+.1f}] percentage points**. The {BOOTSTRAP_DRAWS:,} resamples "
+        f"(seed {BOOTSTRAP_SEED}) keep moving and stationary results together and sample "
+        "within each grid size. The interval describes variability under this synthetic "
+        "sampling design and does not extrapolate to other environments.",
         "",
         "Extraction rate uses all runs in each group. Movement cost counts only actual moves. "
         "The completed-cost mean includes successful runs only, and its sample size is shown "

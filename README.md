@@ -60,7 +60,7 @@ The experiment command reads the saved map layouts and obstacle scripts in `eval
 | --- | --- | --- |
 | Static A* versus Dijkstra | Agreement on all 11 maps. Equal costs on 10 reachable maps, one unreachable map, and fewer tiles expanded by A* on four maps with seven ties. | Shortest-path agreement and search effort on identical fixed grids. |
 | Moving versus stationary obstacles | 120 matched pairs. Moving: **61/120 extracted (50.8%)**. Stationary: **85/120 extracted (70.8%)**. Both conditions use A*. | Mission success in the specified synthetic scenarios. Extraction rate counts every run, including captures and timeouts. |
-| Automated checks | **23 tests pass** and the runner prints `OK`. | Map validation, known path costs, unreachable cases, terminal behavior, turn rules, and experiment pairing. |
+| Automated checks | **25 tests pass** and the runner prints `OK`. | Map validation, known path costs, unreachable cases, terminal behavior, turn rules, and experiment pairing. |
 
 For the defense, show the static and dynamic tables separately. Path cost counts actual moves at one unit per move. Waiting adds no movement cost. Report completed-run cost with its sample size, since each condition can succeed on different trials. Scripted obstacles model changing grid cells and tile contact in this simulation.
 
@@ -104,7 +104,9 @@ Each turn logs the occupied tiles, any new search and its expansion count, and t
 
 ## Lesson 41 evaluation
 
-Read the [evaluation report](evaluation/README.md) for the reproduction commands, saved inputs, raw results, and individual trial replays. A* and Dijkstra agreed on all 11 static maps. In the separate mission experiment, 61 of 120 moving runs extracted compared with 85 of 120 matched stationary runs. Both dynamic conditions used A*.
+Read the [evaluation report](evaluation/README.md) for the reproduction commands, saved inputs, raw results, and individual trial replays. The report links to both figures. Rebuilding the figures requires Python 3.11 or later and the optional dependency in `requirements-figures.txt`. Install it in a virtual environment with `python3 -m pip install -r requirements-figures.txt`, then run `python3 evaluation_figures.py`. The app, simulations, experiments, and test suite run without that dependency.
+
+Use the [technical brief and rehearsal guide](DEFENSE.md) for the mathematical explanation, failure analysis, and five-minute demo sequence. A* and Dijkstra agreed on all 11 static maps. In the separate mission experiment, 61 of 120 moving runs extracted compared with 85 of 120 matched stationary runs. Both dynamic conditions used A*.
 
 ## Try the interactive map menu
 
@@ -167,8 +169,20 @@ This list follows the desktop branch’s history from project setup through the 
 | `3273a96` | Implemented scripted grid changes, replanning from the current tile, turn records, and deterministic outcome tests. |
 | `a322923` | Made the final evaluation reproducible by saving all inputs, per-run results, summaries, and replay commands. |
 | `2f2a6ff` | Added dynamic desktop playback with step controls and separate proposed and traveled paths while preserving the static comparison. |
+| `4c232b8` | Added the grading walkthrough and documented how the earlier commits built up the project. |
+| `4c4b1db` | Added the grading rubric so the final evidence can be checked against the course criteria. |
 
 ## Contribution Log
+
+### 2026-12-04 10:17 MST — Complete the technical rubric evidence
+
+- Added an independent shortest-path oracle, paired extraction intervals, reproducible evaluation figures, and `DEFENSE.md` with the model, failure analysis, and rehearsal guide. Updated `GUI_PLAN.md` with verification results and remaining presentation and platform checks.
+- All twenty-five tests passed. A fresh candidate copy reproduced all six evaluation files byte for byte and passed the terminal defense replays. The spoken rehearsal and Windows and Linux desktop checks remain open.
+
+### 2026-12-04 10:13 MST — Audit the plan against the final project rubric
+
+- Reviewed the rubric added in `4c4b1db` and added a Lesson 41 closeout checklist to `GUI_PLAN.md`. Prioritized the math model, independent correctness checks, reproducible figures, statistical context, applied failure analysis, and oral rehearsal.
+- All twenty-three existing tests passed. The added evidence and rehearsal steps are planned work.
 
 ### 2026-12-04 09:15 MST — Document the final grading walkthrough and commit history
 
