@@ -1,5 +1,19 @@
 # Downed Airman: A* Simulator
 
+## Quick demo and tests
+
+Open a terminal in the repository folder on `codex/astar-desktop-app`.
+
+| Test | What to run or click | What to look for |
+| --- | --- | --- |
+| **1. Static A*** | `python3 main.py --trace maps/detour.txt` | The trace ends with **Shortest-path check** and **6 moves**. |
+| **2. A* versus Dijkstra** | `python3 gui.py`, then select **Open grid comparison** and click **Run**. | **Final routes** shows both paths at cost **8**. A* expands **8 tiles** and Dijkstra expands **30**. |
+| **3. Dynamic replan** | In the app, choose **Dynamic simulation → Reroute**. Click **Step Turn**, then **Step Search**. | On turn 2, A* restarts from **(0, 1)**. Keep clicking **Step Search** to see the proposed route in dashed amber. The solid green line shows the path already traveled. |
+| **4. Failed mission** | `python3 experiments.py replay --trial 11x11-21` | The agent finds routes on the first two turns, but an obstacle occupies its tile on turn 3. The run ends in capture. |
+| **5. Results and tests** | `python3 experiments.py run`, then `python3 -m unittest discover -s tests`. | **11 static comparisons**, **120 matched dynamic pairs**, and **25 passing tests**. |
+
+The [grading walkthrough](#grading-walkthrough) below explains each result and what to say during the demo.
+
 Downed Airman is a CS471 Python project that uses A* (pronounced “A-star”) to find the shortest path through a fictional grid.
 
 ## Grading walkthrough
@@ -171,8 +185,14 @@ This list follows the desktop branch’s history from project setup through the 
 | `2f2a6ff` | Added dynamic desktop playback with step controls and separate proposed and traveled paths while preserving the static comparison. |
 | `4c232b8` | Added the grading walkthrough and documented how the earlier commits built up the project. |
 | `4c4b1db` | Added the grading rubric so the final evidence can be checked against the course criteria. |
+| `ccc3c82` | Added independent correctness checks, paired statistics, reproducible figures, and the technical defense guide. |
 
 ## Contribution Log
+
+### 2026-12-04 11:01 MST — Put the quick demo first
+
+- Added a five-step checklist directly under the README title with the exact commands, desktop controls, and expected results. Kept the detailed grading walkthrough below it and added the rubric evidence commit to the history summary.
+- Verified the detour and failed-mission commands, both experiment counts, and all twenty-five tests.
 
 ### 2026-12-04 10:17 MST — Complete the technical rubric evidence
 
