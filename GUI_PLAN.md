@@ -6,6 +6,32 @@ This plan follows the [scoping worksheet](CS471%20Final%20Project%20Scoping%20Wo
 
 The desktop branch now has a static viewer with playback controls, bundled and custom maps, and a separate **Final routes** view. It draws the A* and Dijkstra routes on clean grids side by side and reports path cost and tiles expanded. The open comparison map demonstrates equal cost of eight moves with different search effort. The full map menu, dynamic simulation, experiment runner, and remaining platform checks are still planned.
 
+## What the checkpoint feedback changes
+
+The instructor confirmed optimal static paths, clean handling of unreachable goals, useful search visualization, and all 14 tests on the submitted checkpoint. The immediate correction is **individual accountability**. The final project priorities are **scripted moving patrols and replanning**, followed by a reproducible **A* versus Dijkstra comparison** and a clear distinction between static optimality and mission success.
+
+| Order | Deliverable | Evidence to review together |
+| --- | --- | --- |
+| 1 | Confirm who did what and assign the remaining work. | Each teammate has a named, verified checkpoint contribution and a specific remaining responsibility with an acceptance check. |
+| 2 | Build the deterministic simulation and its tests. | One trace shows the grid change and a fresh A* search from the current tile. Recorded scenarios cover extraction, capture, waiting, and timeout. |
+| 3 | Run the static baseline comparison and dynamic mission trials. | A teammate can regenerate both result tables from recorded inputs and commands. |
+| 4 | Connect the dynamic model to desktop playback and finish the defense. | A reviewer can play a reroute, inspect the separate final route graphs, and explain the difference between solution quality, search effort, and mission outcome. |
+
+Complete the simulation and experiment runner before optional menu polish or installers. Keep the working terminal checkpoint and the existing **Final routes** view available throughout development.
+
+### Record individual contributions
+
+The checkpoint paragraph describes the team contribution as even. The final submission needs specifics for each member. At the next team check-in, have each member name their work, point to evidence, and confirm their remaining responsibility. Use Git history as one source alongside pull requests, test output, design notes, and teammate confirmation. Credit both people for pair work and state each person's role.
+
+| Field | What each teammate should supply |
+| --- | --- |
+| Name and completed work | A specific technical contribution, the files or behavior affected, and the member's role. For example, “implemented the map parser” or “designed and verified the unreachable fixture.” |
+| Evidence | A commit, pull request, code section, test, or reproducible demonstration. Ask the teammate to confirm any attribution the repository cannot establish. |
+| Remaining responsibility | One bounded deliverable and an acceptance check. Possible workstreams are the simulation and fixtures, experiment runner and analysis, and desktop playback and verification. Assign names together. |
+| Review and handoff | A second teammate who can run the acceptance check, plus the command or steps they should use. |
+
+Put the confirmed assignments in a named **Team Contributions** section of the feature-branch README. Update it as work lands and carry the same attributions into the final defense. Treat the table as open until every teammate has confirmed their entry.
+
 ## What the finished app should demonstrate
 
 | Course goal | What a reviewer can see or reproduce |
@@ -44,6 +70,21 @@ Start with repeatable fictional scenarios where scripted moving obstacles change
 - Use one unit of path cost per actual move. Count waits and turns separately. Track extraction, capture, and timeout as outcomes. The worksheet’s proposed negative move and failure rewards and positive extraction reward can be shown as a separate game score if needed for the defense. Keep rewards out of the A* queue and out of the reported path cost.
 - Visualize what happens when the route changes after a move. Explain that A* optimizes the route on the current snapshot. Future obstacle positions can change the best route over the entire run.
 
+### Implement and verify the turn rules
+
+1. Put the simulation rules and state in a Python module that can run without a window. Keep the scenario definitions and expected outcomes separate from the desktop drawing code. Validate the base map, the scripted pieces' positions, and the positive turn limit when a scenario loads.
+2. Record the turn number, position before and after the turn, occupied cells for that snapshot, whether a search ran, tiles expanded, and the action taken. Log a distinct reason when the current snapshot has no route. Track the path actually traveled independently from the route currently proposed by A*.
+3. Test the order with tiny scenarios. Have a second teammate check fixture expectations by hand before using them as the assertions.
+
+| Simulation fixture | Acceptance check |
+| --- | --- |
+| Grid changes after the first move | The next search begins at the agent's new tile. The action taken is legal on the new snapshot, and completed movement cost counts only moves actually made. |
+| Grid stays unchanged | The remaining route is reused and the turn contributes zero new expansions. |
+| Route temporarily disappears | The agent waits in place, movement cost stays unchanged, and a later turn can find a route when the grid changes again. |
+| Tile contact | The scripted piece reaches the agent's tile at the start of a turn. The simulation records capture before another agent move. |
+| Turn limit | A scenario with no completed route stops at the configured limit and reports timeout. A scenario that reaches the goal on the last allowed turn reports extraction. |
+| Replay | Two runs with the same input produce the same turn records, final traveled path, and outcome. |
+
 **Ready when:** Replaying the same scenario produces the same positions, reroutes, costs, expansion counts, and outcome. A test confirms that a fresh search starts from the current tile after a change. The screen distinguishes waiting for a route from a finished run.
 
 ## 4. Collect and display Lesson 41 evidence
@@ -59,6 +100,14 @@ Keep the experiment runner independent of the desktop window so a teammate can r
 - In the app, show static and dynamic results in separate views. Give the static view a side-by-side cost and expansion comparison. Give the dynamic view outcome counts and per-size summaries, with a way to pick a saved run and replay it.
 - Use fixtures with independently known answers to test correctness because A* and Dijkstra share search code. Save the exact command and inputs used to produce the results. For the defense, show the six-move checkpoint, one dynamic reroute, one failure, and one table for each experiment. Explain why equal static costs show agreement and why different expansion counts measure search effort.
 
+### Make the evaluation reproducible
+
+1. Define a fixed list of static fixtures and record the map dimensions and expected reachability. Use the existing open comparison as a smoke test. Both searches should cost eight moves, with eight tiles expanded by A* and thirty by Dijkstra. Include cases where expansion counts tie as well as cases where they differ.
+2. Emit one static record per map and algorithm with map identifier, dimensions, reachability, path cost, and tiles expanded. Compare each pair before aggregating. Treat reachability or cost disagreements as errors to investigate. Keep the path cost empty for an unreachable goal. Report the difference in expansion counts alongside the two counts so the result is readable when one search expands zero tiles.
+3. Define the dynamic trial set before looking at the outcomes. Run at least 100 moving-piece trials across several sizes and a matched stationary run for each input. Save the trial identifier, condition, base map, script or seed, turn limit, outcome, actual movement cost, turns, waits, replans, and total tiles expanded. Record which inputs produced the showcased success and failure.
+4. Present static cost agreement and expansion differences in their own table. In a separate dynamic table, group by size and condition and show the total runs, success rate, capture and timeout counts, and completed-run cost with its sample size. When a group has zero successful runs, mark the completed-run cost unavailable. Keep failed-run expansion counts in the effort summary.
+5. State the limits of each result in the defense. Static cost agreement applies to one fixed grid. In the dynamic experiment, each replan solves its snapshot. A mission can still fail after an optimal replan because the next snapshot may differ or the run may reach its turn limit.
+
 **Ready when:** A teammate can regenerate both reports, verify the static cost agreement, and replay a dynamic success and failure from the recorded inputs.
 
 ## 5. Verify before proposing a merge
@@ -70,5 +119,6 @@ Keep the experiment runner independent of the desktop window so a teammate can r
 | Playback tests | Pause, single-step, speed changes, reset, and map changes behave consistently. A timer from a canceled run cannot advance another run. |
 | Cross-platform test | On Windows, macOS, and Linux, record the Python and Tk versions and verify launch, file selection, resizing, timed playback, keyboard navigation, and clean close. Check 40 × 40, 40 × 5, and 5 × 40 grids. |
 | Reproducibility | Run the automated checks and both experiments from a clean checkout using the README. Record the commit tested and the platform results. |
+| Individual accountability | Every teammate has confirmed named contributions with evidence and a remaining responsibility. The README, final submission, and defense agree. |
 
 The first release runs from source. Package standalone installers after the source release has been tested if the class needs them. Prepare a feature-branch review with screenshots, a short demo recording, the evaluation results, and any platform checks still pending. Merge only after the whole app has been reviewed and the team explicitly approves bringing it into `main`.

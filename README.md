@@ -100,6 +100,11 @@ Follow the numbered comments in [pathfinding.py](pathfinding.py) to see each ste
 
 ## Contribution Log
 
+### 2026-12-04 08:53 MST — Turn checkpoint feedback into a final project plan
+
+- Reviewed the instructor's checkpoint feedback and expanded `GUI_PLAN.md` on the desktop branch. Added a teammate attribution process, a delivery order, dynamic scenario acceptance tests, and reproducible static and dynamic evaluation steps.
+- All fifteen existing tests passed. Confirming individual contributions and assignments, implementing dynamic simulation, and collecting final evaluation results remain open.
+
 ### 2026-11-22 22:33 MST — Restore the checkpoint paragraph
 
 - Restored the team's original wording in `checkpoint paragraph.md`. Verified the text and ran `git diff --check`.
