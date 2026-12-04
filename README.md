@@ -2,49 +2,67 @@
 
 Downed Airman is a CS471 Python project that uses A* (pronounced “A-star”) to find the shortest path through a fictional grid.
 
-## Checkpoint 1 testing procedure (Lesson 36)
+## Grading walkthrough
 
-Open a terminal in the repository folder, where `main.py`, `maps/`, and `tests/` are located. Run `python3 --version` and confirm you have Python 3.7 or later. The simulator uses the Python standard library and needs no package installation.
+Run this sequence from the repository folder containing `main.py`, `gui.py`, and `evaluation/`. Use the `codex/astar-desktop-app` branch for the full demo. Check `python3 --version` for Python 3.7 or later. For the desktop steps, run `python3 -m tkinter` and close the test window. The terminal demo, automated tests, and experiments use the standard library and can run without a desktop window.
 
-### 1. Watch A* find a path around a wall
+### 1. Verify the Lesson 36 terminal checkpoint
 
 ```sh
 python3 main.py --trace maps/detour.txt
-```
-
-The file argument loads the same map each time and skips the interactive menu. The first grid shows `S` for start, `E` for extraction, `#` for a wall, and `.` for an open tile. The airman moves one tile up, down, left, or right per step.
-
-```text
-S # . . E
-. . . . .
-```
-
-Watch the selected tile (`@`), tiles waiting in the queue (`o`), and tiles whose neighbors have been checked (`x`). Each step displays **moves so far** plus **estimated moves remaining** to get **estimated total moves**. A* selects the tile with the lowest total estimate.
-
-The start is at `(0, 0)` and the goal is at `(0, 4)`. The initial estimate is four moves, but the wall forces the first move down to `(1, 0)`. Look for the **Shortest-path check** once A* selects the goal. The goal has zero moves remaining, and a shorter route would have had a lower estimate somewhere in the queue. The last two lines should read:
-
-```text
-Steps: 6
-Path cost: 6 (one unit per move)
-```
-
-### 2. Check a direct route and an unreachable goal
-
-```sh
 python3 main.py maps/direct.txt
 python3 main.py --trace maps/unreachable.txt
 ```
 
-- **Direct route** ends with `Steps: 4` and a path cost of 4.
-- **Unreachable goal** ends with `Frontier exhausted before reaching the goal.` and `No path to extraction.` This shows that A* stops cleanly when there are no more tiles to check.
+These commands load predefined text maps without prompting. On the detour map, point out `S` for start, `E` for extraction, `#` for a wall, and `.` for an open tile. The search shows the selected tile (`@`), tiles waiting in the queue (`o`), and tiles whose neighbors have been checked (`x`).
 
-### 3. Run the automated tests
+- **Forced detour.** The initial estimate is four moves, but the wall forces the first step down. The trace ends with **Shortest-path check**, `Steps: 6`, and `Path cost: 6 (one unit per move)`. Explain that A* selects the lowest estimated total, which adds moves so far to estimated moves remaining. At the goal, the estimate remaining is zero. Any shorter route would still have a tile in the queue with a lower estimate.
+- **Direct route.** Expect four moves and cost four. Each horizontal or vertical move costs one unit.
+- **Unreachable goal.** Expect `Frontier exhausted before reaching the goal.` and `No path to extraction.` The program exits cleanly.
+
+### 2. Compare the two final routes on the same fixed grid
 
 ```sh
+python3 gui.py
+```
+
+Select **Open grid comparison** and click **Run**. The **Final routes** tab opens when A* finishes. Check that both green paths start and end at the same labeled cells and both cost **8**. A* expands **8 tiles** and Dijkstra expands **30** on this map. A tile counts as expanded when the algorithm checks its neighbors. Explain that Dijkstra uses the same movement rules and costs with the remaining-moves estimate set to zero. The equal costs check solution agreement. The expansion counts compare search effort.
+
+### 3. Demonstrate a fresh A* search after the grid changes
+
+1. In the same window, open **Dynamic simulation** and select **Reroute**.
+2. Click **Step Turn** once. The agent moves from `(0, 0)` to `(0, 1)`.
+3. Click **Step Search** once. Turn 2 shows that `(0, 3)` became blocked and `(1, 3)` cleared. Check that A* starts a new search from `(0, 1)`.
+4. Continue using **Step Search** until the dashed amber proposed route appears. The agent should still be at `(0, 1)`. The solid green line marks the route already traveled.
+5. Click **Run** to finish. Try **Pause** during playback and **Reset** afterward. The expected outcome is extraction in **six moves**. The terminal replay, `python3 simulation_demo.py reroute`, also reports **two searches**.
+
+Say what changed and why the search starts over. Standard A* computes an optimal route for the current grid snapshot. The next turn can change which tiles are available.
+
+### 4. Show why a shortest path can still end in mission failure
+
+```sh
+python3 experiments.py replay --trial 11x11-21
+python3 experiments.py replay --trial 11x11-21 --condition stationary
+```
+
+The moving run finds a route on each of the first two snapshots and moves twice. On turn 3, a scripted obstacle occupies the agent’s tile before it can move again, and the run ends in capture. The matched stationary run uses the same starting setup and turn limit and reaches extraction. Explain that finding a shortest route answers a question about one fixed snapshot. Extraction is an outcome measured over the entire run.
+
+### 5. Reproduce the evaluation and run the test suite
+
+```sh
+python3 experiments.py run --directory evaluation
 python3 -m unittest discover -s tests -v
 ```
 
-The suite should report **23 tests** and finish with `OK`. It checks map validation, expected path costs, unreachable goals, terminal and dynamic playback, and experiment pairing.
+The experiment command reads the saved map layouts and obstacle scripts in `evaluation/inputs.json`. It regenerates both raw result files and the [evaluation report](evaluation/README.md). Check for these results:
+
+| Evaluation | Expected result | What it demonstrates |
+| --- | --- | --- |
+| Static A* versus Dijkstra | Agreement on all 11 maps. Equal costs on 10 reachable maps, one unreachable map, and fewer tiles expanded by A* on four maps with seven ties. | Shortest-path agreement and search effort on identical fixed grids. |
+| Moving versus stationary obstacles | 120 matched pairs. Moving: **61/120 extracted (50.8%)**. Stationary: **85/120 extracted (70.8%)**. Both conditions use A*. | Mission success in the specified synthetic scenarios. Extraction rate counts every run, including captures and timeouts. |
+| Automated checks | **23 tests pass** and the runner prints `OK`. | Map validation, known path costs, unreachable cases, terminal behavior, turn rules, and experiment pairing. |
+
+For the defense, show the static and dynamic tables separately. Path cost counts actual moves at one unit per move. Waiting adds no movement cost. Report completed-run cost with its sample size, since each condition can succeed on different trials. Scripted obstacles model changing grid cells and tile contact in this simulation.
 
 ## Project Status
 
@@ -55,16 +73,8 @@ The Lesson 36 terminal checkpoint is implemented. The desktop branch also has a 
 - [Lesson 36 checkpoint build plan](PROJECT_PLAN.md#lesson-36--terminal-checkpoint)
 - [Contributor guidelines](AGENTS.md)
 - [Desktop app implementation plan](GUI_PLAN.md)
-
-## Desktop route comparison
-
-On the desktop feature branch, run `python3 gui.py` from the repository folder. The desktop app uses Tkinter. Run `python3 -m tkinter` to check that your Python installation can open a window.
-
-1. Select **Open grid comparison** and click **Run**. Use **Pause** and **Step** to watch the selected tile and its scores.
-2. When the search finishes, **Final routes** opens automatically. It shows A* and Dijkstra side by side, each with a green route on a clean copy of the map.
-3. Check that both find a path cost of 8. A* expands 8 tiles and Dijkstra expands 30 on this map. A tile counts as expanded when the algorithm checks its neighbors. Each move costs one unit.
-
-Try **Forced detour** for the familiar six-move path, or **Unreachable goal** to see both algorithms finish without drawing a route. The terminal checkpoint commands above still work.
+- [Scoping worksheet feedback](feedback%20for%20the%20final%20project%20scoping%20worksheet.md)
+- [Checkpoint feedback](feedback%20for%20the%20final%20project%20checkpoint.md)
 
 ## Replay a changing grid
 
@@ -128,7 +138,42 @@ The terminal leaves one space between tiles so equal row and column counts look 
 
 Follow the numbered comments in [pathfinding.py](pathfinding.py) to see each step in code.
 
+## How each commit improved the project
+
+This list follows the desktop branch’s history from project setup through the verified final demo.
+
+| Commit | Improvement |
+| --- | --- |
+| `c3253b9` | Established the project scope and repository guidelines by adding the scoping worksheet and `AGENTS.md`. |
+| `3db14b2` | Added the first Git ignore rule to control which local feedback files were tracked. |
+| `3fb49f6` | Turned the worksheet into a milestone plan and set up the README contribution log. |
+| `da2af34` | Renamed the README to identify A* as the simulator’s core algorithm. |
+| `c4f1dad` | Made Checkpoint 1 runnable with a Python map loader, A* search, three known-answer maps, and automated tests. |
+| `dcf195f` | Brought the updated README title and the runnable checkpoint into the same history. |
+| `e5665fc` | Made the search observable with a starting grid, per-tile trace, and explanation of why A* stops. |
+| `c75f631` | Made tile states easier to distinguish with color and focused the trace on legal moves and spelled-out scores. |
+| `57dfe7e` | Added selectable dimensions, repeatable layouts, and random layouts with saved no-repeat history. |
+| `40d63d6` | Added consistent space between columns so square and rectangular grids are easier to read. |
+| `8bab2d9` | Added a dead-end maze that shows A* exploring branches outside the final path. |
+| `dd1555e` | Paced each maze iteration with a one-second pause so viewers can follow the exploration. |
+| `1bfab19` | Fixed a test hang by piping input explicitly so subprocesses cannot wait at the interactive map menu. |
+| `bb1d664` | Made the checkpoint repeatable for a first-time reviewer with exact commands and expected outputs. |
+| `edfb356` | Added the scoping feedback to version control so the instructor’s guidance was available in the repository. |
+| `1bb15dd` | Established the cross-platform desktop plan while keeping the terminal checkpoint available. |
+| `138a9a9` | Added the desktop search viewer and side-by-side final paths for A* and Dijkstra, with cost and expansion counts. |
+| `8b89548` | Added and formatted the checkpoint write-up so the submitted prototype and evaluation approach were documented alongside the code. |
+| `aa0f4c3` | Restored the original wording of the checkpoint paragraph for an accurate record of the submission. |
+| `804b193` | Recorded the checkpoint feedback and turned its technical recommendations into simulation, evaluation, and defense checks. |
+| `3273a96` | Implemented scripted grid changes, replanning from the current tile, turn records, and deterministic outcome tests. |
+| `a322923` | Made the final evaluation reproducible by saving all inputs, per-run results, summaries, and replay commands. |
+| `2f2a6ff` | Added dynamic desktop playback with step controls and separate proposed and traveled paths while preserving the static comparison. |
+
 ## Contribution Log
+
+### 2026-12-04 09:15 MST — Document the final grading walkthrough and commit history
+
+- Expanded the top of `README.md` into an ordered demo with expected outputs for the checkpoint, final-route comparison, replanning, a failed mission, and the two experiments. Added a commit-by-commit summary through the dynamic desktop playback.
+- Verified the terminal commands, experiment summaries, test suite, documented desktop steps on macOS, and coverage of the desktop branch’s commit history.
 
 ### 2026-12-04 09:11 MST — Focus the plans on technical deliverables
 
