@@ -189,6 +189,11 @@ This list follows the desktop branch’s history from project setup through the 
 
 ## Contribution Log
 
+### 2026-12-06 21:02 MST — Prepare the desktop branch for review
+
+- Resolved the README merge conflict with `main` by retaining the desktop grading walkthrough and the checkpoint contribution entry from `main`. The checkpoint paragraph and feedback files were preserved.
+- Verified the merged content with the twenty-five-test suite and regenerated both experiment summaries.
+
 ### 2026-12-04 11:01 MST — Put the quick demo first
 
 - Added a five-step checklist directly under the README title with the exact commands, desktop controls, and expected results. Kept the detailed grading walkthrough below it and added the rubric evidence commit to the history summary.
@@ -232,6 +237,10 @@ This list follows the desktop branch’s history from project setup through the 
 
 - Reviewed the instructor's checkpoint feedback and expanded `GUI_PLAN.md` on the desktop branch. Added a delivery order, dynamic scenario acceptance tests, and reproducible static and dynamic evaluation steps.
 - All fifteen existing tests passed. Implementing dynamic simulation and collecting final evaluation results remained open at this point.
+
+### 2026-11-22 22:36 MST — Add the Lesson 36 checkpoint paragraph
+
+- Added the team's original wording in `checkpoint paragraph.md`. Verified that the file matches the restored paragraph on the desktop branch.
 
 ### 2026-11-22 22:33 MST — Restore the checkpoint paragraph
 
