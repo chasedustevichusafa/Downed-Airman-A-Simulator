@@ -2,7 +2,7 @@
 
 ## Quick demo and tests
 
-Open a terminal in the repository folder on `codex/astar-desktop-app`.
+Open a terminal in the project folder from `main` or an extracted source release. You should see `main.py`, `gui.py`, and `evaluation/`.
 
 | Test | What to run or click | What to look for |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Downed Airman is a CS471 Python project that uses A* (pronounced “A-star”) t
 
 ## Grading walkthrough
 
-Run this sequence from the repository folder containing `main.py`, `gui.py`, and `evaluation/`. Use the `codex/astar-desktop-app` branch for the full demo. Check `python3 --version` for Python 3.7 or later. For the desktop steps, run `python3 -m tkinter` and close the test window. The terminal demo, automated tests, and experiments use the standard library and can run without a desktop window.
+Run this sequence from the same project folder. The source targets Python 3.7 or later. For the desktop steps, run `python3 -m tkinter` and close the test window. The terminal demo, automated tests, and experiments use the standard library and can run without a desktop window.
 
 ### 1. Verify the Lesson 36 terminal checkpoint
 
@@ -80,7 +80,7 @@ For the defense, show the static and dynamic tables separately. Path cost counts
 
 ## Project Status
 
-The Lesson 36 terminal checkpoint is implemented. The desktop branch also has a turn-based simulation with desktop and terminal playback and reproducible Lesson 41 experiments.
+`main` contains the Lesson 36 terminal checkpoint, the turn-based desktop and terminal simulation, and the reproducible Lesson 41 experiments. The source distribution includes the saved inputs, reports, and figures. Desktop verification was performed on macOS with Python 3.14.7 and Tk 9.0.4. Windows and Linux desktop checks are pending.
 
 - [Project scoping worksheet](CS471%20Final%20Project%20Scoping%20Worksheet.docx)
 - [Milestone plan and exit criteria](PROJECT_PLAN.md)
@@ -156,7 +156,7 @@ Follow the numbered comments in [pathfinding.py](pathfinding.py) to see each ste
 
 ## How each commit improved the project
 
-This list follows the desktop branch’s history from project setup through the verified final demo.
+This list follows the project from setup through the desktop merge into `main`.
 
 | Commit | Improvement |
 | --- | --- |
@@ -179,6 +179,7 @@ This list follows the desktop branch’s history from project setup through the 
 | `138a9a9` | Added the desktop search viewer and side-by-side final paths for A* and Dijkstra, with cost and expansion counts. |
 | `8b89548` | Added and formatted the checkpoint write-up so the submitted prototype and evaluation approach were documented alongside the code. |
 | `aa0f4c3` | Restored the original wording of the checkpoint paragraph for an accurate record of the submission. |
+| `13956cb` | Added the original checkpoint write-up to `main` so the terminal submission could stand on its own. |
 | `804b193` | Recorded the checkpoint feedback and turned its technical recommendations into simulation, evaluation, and defense checks. |
 | `3273a96` | Implemented scripted grid changes, replanning from the current tile, turn records, and deterministic outcome tests. |
 | `a322923` | Made the final evaluation reproducible by saving all inputs, per-run results, summaries, and replay commands. |
@@ -186,8 +187,16 @@ This list follows the desktop branch’s history from project setup through the 
 | `4c232b8` | Added the grading walkthrough and documented how the earlier commits built up the project. |
 | `4c4b1db` | Added the grading rubric so the final evidence can be checked against the course criteria. |
 | `ccc3c82` | Added independent correctness checks, paired statistics, reproducible figures, and the technical defense guide. |
+| `69cf3a8` | Put the five-step quick demo and expected outputs at the top of the README. |
+| `544fe97` | Reconciled the checkpoint and desktop README histories before merging. |
+| `c3ed97e` | Merged the desktop app and final evaluation into `main`. |
 
 ## Contribution Log
+
+### 2026-12-06 21:11 MST — Prepare the merged source for release
+
+- Updated `README.md` so release and `main` users can run the demo from the project folder. Documented the platform actually tested and updated the commit history through the merge.
+- Updated `GUI_PLAN.md` to record the completed merge and remaining platform checks. Verified all twenty-five tests, the key terminal demos, and regeneration of all six evaluation files from a clean copy of the source.
 
 ### 2026-12-06 21:02 MST — Prepare the desktop branch for review
 

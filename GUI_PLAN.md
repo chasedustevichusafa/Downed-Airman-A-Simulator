@@ -1,10 +1,10 @@
 # A* desktop app implementation plan
 
-Build and test the full Python desktop app on `codex/astar-desktop-app` for Windows, macOS, and Linux. Keep `main` as the stable Lesson 36 submission. Review the complete app and its validation results on the feature branch before deciding whether to merge.
+The Python desktop app was developed on `codex/astar-desktop-app` and merged into `main` in `c3ed97e`. The first release runs from source. macOS desktop verification is complete, and Windows and Linux verification remains planned.
 
 This plan follows the [scoping worksheet](CS471%20Final%20Project%20Scoping%20Worksheet.docx), the [instructor feedback](feedback%20for%20the%20final%20project%20scoping%20worksheet.md), and the [course milestone plan](PROJECT_PLAN.md).
 
-The desktop branch has a static viewer with playback controls, bundled and custom maps, and a separate **Final routes** view. It draws the A* and Dijkstra routes on clean grids side by side and reports path cost and tiles expanded. The open comparison map demonstrates equal cost of eight moves with different search effort. The deterministic simulation runs through the **Dynamic simulation** tab or `simulation_demo.py`. The [evaluation report](evaluation/README.md) documents the completed static and dynamic experiments. The full map menu, loading saved trial results in the desktop app, and remaining platform checks are still planned.
+The app has a static viewer with playback controls, bundled and custom maps, and a separate **Final routes** view. It draws the A* and Dijkstra routes on clean grids side by side and reports path cost and tiles expanded. The open comparison map demonstrates equal cost of eight moves with different search effort. The deterministic simulation runs through the **Dynamic simulation** tab or `simulation_demo.py`. The [evaluation report](evaluation/README.md) documents the completed static and dynamic experiments. The full map menu, loading saved trial results in the desktop app, and remaining platform checks are still planned.
 
 ## Lesson 41 rubric closeout
 
@@ -143,7 +143,7 @@ Keep the experiment runner independent of the desktop window so the results can 
 
 **Ready when:** Both reports regenerate, the static costs agree, and the recorded inputs replay a dynamic success and failure.
 
-## 5. Verify before proposing a merge
+## 5. Verify the source release
 
 | Verification | Pass condition |
 | --- | --- |
@@ -153,4 +153,4 @@ Keep the experiment runner independent of the desktop window so the results can 
 | Cross-platform test | On Windows, macOS, and Linux, record the Python and Tk versions and verify launch, file selection, resizing, timed playback, keyboard navigation, and clean close. Check 40 × 40, 40 × 5, and 5 × 40 grids. |
 | Reproducibility | Run the automated checks and both experiments from a clean checkout using the README. Record the commit tested and the platform results. |
 
-The first release runs from source. Package standalone installers after the source release has been tested if the class needs them. Prepare a feature-branch review with screenshots, a short demo recording, the evaluation results, and any platform checks still pending. Merge into `main` only after review and explicit approval.
+For release review, use the README walkthrough, the saved evaluation report, and the platform checks above. Package standalone installers later if needed.
